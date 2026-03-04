@@ -49,3 +49,21 @@ jobs:
             dist/*.zip
             dist/*.blockmap
           if-no-files-found: error
+
+      - name: send telegram message on completion
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          message: |
+            🚀 *Build Completed!*
+            
+            🖥️ *Platform:* ${{ matrix.os }}
+            📂 *Project:* ${{ github.repository }}
+            🌿 *Branch:* ${{ github.ref_name }}
+            👤 *Author:* ${{ github.actor }}
+            
+            ✅ *Status:* Build successful!
+            
+            🔗 [View build artifacts on GitHub](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          format: markdown
