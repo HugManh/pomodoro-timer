@@ -1,0 +1,20 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Soft shadow -->
+    <circle cx="60" cy="64" r="46" fill="rgba(0,0,0,0.05)" />
+    
+    <!-- Hourglass Frame (White background) -->
+    <path d="M35 35 Q35 45 55 60 Q35 75 35 85 L85 85 Q85 75 65 60 Q85 45 85 35 Z" fill="white" stroke="#7b9a84" stroke-width="6" stroke-linejoin="round" />
+    
+    <!-- Top and Bottom Plates -->
+    <rect x="30" y="26" width="60" height="8" rx="4" fill="#7b9a84" />
+    <rect x="30" y="86" width="60" height="8" rx="4" fill="#7b9a84" />
+    
+    <!-- Sand in top (half full) -->
+    <path d="M42 35 L78 35 Q78 42 60 55 Q42 42 42 35 Z" fill="#b8c9bc" />
+    
+    <!-- Sand in bottom (filling up) -->
+    <path d="M45 75 Q60 70 75 75 Q80 80 82 85 L38 85 Q40 80 45 75 Z" fill="#7b9a84" />
+    
+    <!-- Falling sand stream -->
+    <line x1="60" y1="58" x2="60" y2="72" stroke="#7b9a84" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4" />
+</svg>
