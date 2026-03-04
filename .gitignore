@@ -11,7 +11,6 @@ Desktop.ini
 
 # Dependencies
 node_modules/
-package-lock.json
 
 # Build and output
 dist/
