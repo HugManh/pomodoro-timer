@@ -1,79 +1,83 @@
-# Pomodoro Timer App
+# ⏱️ Pomodoro Timer App
 
-Ứng dụng Pomodoro Timer hiện đại, hỗ trợ đa nền tảng (**Web** và **Desktop Windows**). Được thiết kế với giao diện cao cấp, hiệu ứng mượt mà và khả năng đóng gói chuyên nghiệp.
+Một ứng dụng Pomodoro Timer hiện đại, tối giản và hiệu quả, hỗ trợ đa nền tảng (**Web**, **Windows**, và **macOS**). Được thiết kế với giao diện cao cấp, hiệu ứng mượt mà và quy trình CI/CD chuyên nghiệp.
 
----
+## ✨ Tính năng chính
 
-## 🚀 Tính năng chính
-- ⏱️ Đếm ngược thời gian tập trung (Pomodoro).
-- 🎨 Giao diện hiện đại, tối giản.
-- 📦 Hỗ trợ bản cài đặt (Setup) và bản chạy ngay (Portable) cho Windows.
-- 🖼️ Icon ứng dụng thiết kế riêng biệt.
+- **⏱️ Timer thông minh**: Hỗ trợ 3 chế độ: Pomodoro (25p), Short Break (5p), và Long Break (15p).
+- **🎨 Giao diện Aesthetic**: Thiết kế Glassmorphism hiện đại, tối giản với màu sắc dịu mắt.
+- **� Đa nền tảng**: Chạy mượt mà trên trình duyệt web và ứng dụng Desktop (Electron).
+- **🔔 Thông báo Audio**: Cảnh báo bằng âm thanh nhẹ nhàng khi kết thúc phiên tập trung.
+- **📊 Thanh tiến trình**: Theo dõi trực quan thời gian còn lại trong phiên.
+- **�📦 Đóng gói chuyên nghiệp**: Hỗ trợ bản cài đặt (Setup) và bản Portable cho Windows/macOS.
 
----
+## �️ Công nghệ sử dụng
 
-## 🛠️ Hướng dẫn cài đặt cho lập trình viên
+- **Core**: HTML5, CSS3 (Vanilla), JavaScript (ES6+)
+- **Desktop Framework**: [Electron](https://www.electronjs.org/) (v40+)
+- **Quality Control**: ESLint (Flat Config)
+- **CI/CD**: GitHub Actions với thông báo Telegram tự động
+- **Build Tool**: Electron Builder
+
+## � Hướng dẫn cho Lập trình viên
 
 ### 1. Yêu cầu hệ thống
-- Tải và cài đặt [Node.js](https://nodejs.org/) (Phiên bản LTS).
+- **Node.js**: Phiên bản 20 LTS trở lên.
+- **npm**: Đi kèm với Node.js.
 
-### 2. Clone và cài đặt thư viện
-Mở Terminal (hoặc Command Prompt/PowerShell) và thực hiện các bước sau:
-
+### 2. Cài đặt
 ```bash
-# Clone source code (nếu tải zip thì bỏ qua bước này)
-git clone <url-cua-ban>
+# Clone dự án
+git clone https://github.com/HugManh/pomodoro-timer.git
 cd pomodoro-timer
 
-# Cài đặt các dependencies
+# Cài đặt thư viện
 npm install
 ```
 
-### 3. Chạy trong môi trường phát triển (Development)
-- **Desktop App:** `npm start`
-- **Web App:** `npm run start:web`
+### 3. Chạy môi trường phát triển (Development)
+- **Desktop App**: `npm start`
+- **Web App**: `npm run start:web` (Mở tại http://localhost:3000)
 
----
+### 4. Kiểm tra mã nguồn (Linting)
+Dự án sử dụng ESLint để đảm bảo chất lượng mã:
+```bash
+npm run lint
+```
 
-## 🏗️ Hướng dẫn Đóng gói (Build)
+## 🏗️ Quy trình Đóng gói (Build)
 
-Để tạo bộ cài đặt chuyên nghiệp cho người dùng cuối:
-
+Để tạo bộ cài đặt cho người dùng cuối, chạy lệnh sau:
 ```bash
 npm run build
 ```
 
-Sau khi lệnh chạy xong, các tệp tin sau sẽ xuất hiện trong thư mục `dist/`:
-- **Windows:**
-  - `PomodoroTimerSetup-x64-1.0.0.exe` (Bản cài đặt).
-  - `PomodoroTimerPortable-x64-1.0.0.exe` (Bản chạy ngay).
-- **macOS:**
-  - `PomodoroTimer-1.0.0.dmg` (File nén cài đặt).
-  - `PomodoroTimer-1.0.0-mac.zip` (Bản chạy ngay).
+Sản phẩm sau khi build sẽ nằm trong thư mục `dist/`:
+- **Windows**: `.exe` (Setup) & `.exe` (Portable)
+- **macOS**: `.dmg` & `.zip`
 
-> **Lưu ý:** Thư mục `assets/` chứa icon và tài nguyên quan trọng cho quá trình build, không được xóa. Thư mục này bao gồm `icon.ico` cho Windows và `icon.png` dùng để generate icon cho macOS.
+## 🌉 Cấu trúc dự án
 
----
+```text
+├── .github/workflows/  # Cấu hình CI/CD (Lint -> Audit -> Build)
+├── assets/             # Icon ứng dụng và tài nguyên build
+├── web/                # Mã nguồn Frontend (HTML, CSS, JS)
+│   ├── index.html      # Giao diện chính
+│   ├── style.css       # Định nghĩa giao diện Aesthetic
+│   └── script.js       # Logic Timer & Âm thanh
+├── main.js             # Electron Main Process (Cấu hình bảo mật)
+├── preload.js          # Electron Preload Script (Cô lập Context)
+├── eslint.config.js    # Cấu hình kiểm tra mã nguồn
+└── package.json        # Cấu hình dự án và dependencies
+```
 
-## 📥 Hướng dẫn cho Người dùng cuối
+## � Bảo mật & Chất lượng
 
-### Cài đặt ứng dụng
-1. Tải file `PomodoroTimerSetup-x64-1.0.0.exe`.
-2. Chạy file và chọn thư mục cài đặt theo ý muốn.
-3. Sau khi cài đặt, bạn có thể mở ứng dụng từ màn hình Desktop hoặc menu Start.
-
-### Gỡ cài đặt (Uninstall)
-1. Vào **Settings** -> **Apps** -> **Installed Apps** trên Windows.
-2. Tìm kiếm **PomodoroTimer**.
-3. Chọn **Uninstall** để gỡ bỏ hoàn toàn ứng dụng khỏi hệ thống.
-
----
-
-## 📁 Cấu trúc dự án
-- `web/`: Toàn bộ mã nguồn giao diện (HTML, CSS, JS).
-- `assets/`: Chứa icon ứng dụng và tài nguyên build.
-- `main.js`: File điều khiển chính của Electron (Main Process).
-- `package.json`: Cấu hình dự án và các script build.
+Dự án tuân thủ các tiêu chuẩn bảo mật hiện đại của Electron:
+- ✅ **Context Isolation**: Bật mặc định để ngăn renderer truy cập Node.js API.
+- ✅ **Node Integration**: Tắt trong renderer process để đảm bảo an toàn.
+- ✅ **Preload Scripts**: Sử dụng để giao tiếp an toàn giữa Main và Renderer.
+- ✅ **Dependency Audit**: Quy trình CI/CD tự động quét lỗ hổng bảo mật (Critical/High).
 
 ---
-*Phát triển bởi manhph*
+*Phát triển với ❤️ bởi [manhph](https://github.com/manhph)*
