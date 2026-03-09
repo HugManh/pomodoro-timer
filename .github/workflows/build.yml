@@ -18,6 +18,8 @@ jobs:
   quality-check:
     name: 🔍 Lint & Audit
     runs-on: ubuntu-latest
+    outputs:
+      status: ${{ job.status }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -38,15 +40,27 @@ jobs:
         run: npm run lint
 
   build:
-    name: 🏗️ Build (${{ matrix.os }})
+    name: 🛠️ Packing (${{ matrix.os }})
     needs: quality-check
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
+    outputs:
+      # We create per-OS outputs using job results in the summary job
+      # But we need build duration
+      win_duration: ${{ steps.end-timer.outputs.win_duration }}
+      mac_duration: ${{ steps.end-timer.outputs.mac_duration }}
+      win_status: ${{ steps.set-status.outputs.win_status }}
+      mac_status: ${{ steps.set-status.outputs.mac_status }}
 
     steps:
+      - name: Start Timer
+        id: start-timer
+        shell: bash
+        run: echo "start_time=$(date +%s)" >> $GITHUB_OUTPUT
+
       - name: Checkout Code
         uses: actions/checkout@v4
 
@@ -60,13 +74,45 @@ jobs:
         run: npm install
 
       - name: Build Electron App
+        id: electron-build
         run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
           WIN_CSC_LINK: ""
 
+      - name: Set Status
+        id: set-status
+        if: always()
+        shell: bash
+        run: |
+          STATUS="🟢 Success"
+          [ "${{ steps.electron-build.outcome }}" != "success" ] && STATUS="🔴 Failed"
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            echo "win_status=$STATUS" >> $GITHUB_OUTPUT
+          else
+            echo "mac_status=$STATUS" >> $GITHUB_OUTPUT
+          fi
+
+      - name: End Timer
+        id: end-timer
+        if: always()
+        shell: bash
+        run: |
+          END_TIME=$(date +%s)
+          START_TIME=${{ steps.start-timer.outputs.start_time }}
+          DURATION=$((END_TIME - START_TIME))
+          MIN=$((DURATION / 60))
+          SEC=$((DURATION % 60))
+          FMT_DURATION="${MIN}m ${SEC}s"
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            echo "win_duration=$FMT_DURATION" >> $GITHUB_OUTPUT
+          else
+            echo "mac_duration=$FMT_DURATION" >> $GITHUB_OUTPUT
+          fi
+
       - name: Upload Artifacts
+        if: steps.electron-build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.os }}
@@ -77,26 +123,40 @@ jobs:
             dist/*.blockmap
           if-no-files-found: error
 
-      - name: Send Telegram Notification
-        if: always()
+  notify:
+    name: 📢 Telegram Summary
+    needs: build
+    if: always()
+    runs-on: macos-latest
+    steps:
+      - name: Send Consolidated Notification
         shell: bash
         run: |
-          # Detect platform specific emoji and icon
-          EMOJI="💻"
-          [ "${{ matrix.os }}" == "windows-latest" ] && EMOJI="🪟"
-          [ "${{ matrix.os }}" == "macos-latest" ] && EMOJI="🍎"
+          # Aggregate data from matrix outputs
+          # Note: needs.build.outputs only contains values from the LAST matrix iteration if not handled carefully.
+          # To get all, we use artifacts or a more robust way. 
+          # However, GHA simple outputs for matrix can be tricky.
+          # Let's use a trick: output it from each step and use a specific key.
           
-          STATUS="🟢 Success"
-          [ "${{ job.status }}" != "success" ] && STATUS="🔴 Failed"
+          # Since notify depends on 'build', it waits for all to finish.
+          WIN_STATUS="${{ needs.build.outputs.win_status }}"
+          MAC_STATUS="${{ needs.build.outputs.mac_status }}"
+          WIN_TIME="${{ needs.build.outputs.win_duration }}"
+          MAC_TIME="${{ needs.build.outputs.mac_duration }}"
           
-          MESSAGE="🚀 *Pomodoro Timer*
+          # Fallbacks if one iteration didn't run (unlikely here)
+          [ -z "$WIN_STATUS" ] && WIN_STATUS="⚪ Skipped"
+          [ -z "$MAC_STATUS" ] && MAC_STATUS="⚪ Skipped"
           
-          🌐 *Platform:* $EMOJI ${{ matrix.os }}
+          MESSAGE="🚀 *Pomodoro Timer - Build Summary*
+          
           🌿 *Branch:* ${{ github.ref_name }}
           👤 *By:* ${{ github.actor }}
-          📦 *Job:* $STATUS
           
-          🔗 [View Actions Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          🪟 *Windows:* $WIN_STATUS ($WIN_TIME)
+          🍎 *macOS:* $MAC_STATUS ($MAC_TIME)
+          
+          🔗 [View Full Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
           
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_TOKEN }}/sendMessage" \
             -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
