@@ -133,8 +133,8 @@ function playNotification() {
 
         oscillator.start(audioCtx.currentTime);
         oscillator.stop(audioCtx.currentTime + 1);
-    } catch (e) {
-        console.log("Audio not supported or auto-play prevented");
+    } catch {
+        console.warn('Audio not supported or auto-play prevented.');
     }
 }
 

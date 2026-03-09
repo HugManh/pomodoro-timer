@@ -10,11 +10,39 @@ on:
       - main
       - master
 
-jobs:
-  build:
-    runs-on: ${{ matrix.os }}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  quality-check:
+    name: 🔍 Lint & Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Security Audit
+        run: npm audit --audit-level=high
+
+      - name: Lint Analysis
+        run: npm run lint
+
+  build:
+    name: 🏗️ Build (${{ matrix.os }})
+    needs: quality-check
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
 
@@ -35,14 +63,13 @@ jobs:
         run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Disable code signing for now to avoid errors in CI
           CSC_IDENTITY_AUTO_DISCOVERY: false
           WIN_CSC_LINK: ""
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.os }}-build
+          name: package-${{ matrix.os }}
           path: |
             dist/*.exe
             dist/*.dmg
@@ -51,18 +78,25 @@ jobs:
           if-no-files-found: error
 
       - name: Send Telegram Notification
+        if: always()
         shell: bash
         run: |
-          MESSAGE="🚀 *Build Completed!*
+          # Detect platform specific emoji and icon
+          EMOJI="💻"
+          [ "${{ matrix.os }}" == "windows-latest" ] && EMOJI="🪟"
+          [ "${{ matrix.os }}" == "macos-latest" ] && EMOJI="🍎"
           
-          🖥️ *Platform:* ${{ matrix.os }}
-          📂 *Project:* ${{ github.repository }}
+          STATUS="🟢 Success"
+          [ "${{ job.status }}" != "success" ] && STATUS="🔴 Failed"
+          
+          MESSAGE="🚀 *Pomodoro Timer*
+          
+          🌐 *Platform:* $EMOJI ${{ matrix.os }}
           🌿 *Branch:* ${{ github.ref_name }}
-          👤 *Author:* ${{ github.actor }}
+          👤 *By:* ${{ github.actor }}
+          📦 *Job:* $STATUS
           
-          ✅ *Status:* Build successful!
-          
-          🔗 [View build artifacts](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          🔗 [View Actions Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
           
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_TOKEN }}/sendMessage" \
             -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
