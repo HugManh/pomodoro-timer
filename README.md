@@ -2,6 +2,8 @@
 
 Một ứng dụng Pomodoro Timer hiện đại, tối giản và hiệu quả, hỗ trợ đa nền tảng (**Web**, **Windows**, và **macOS**). Được thiết kế với giao diện cao cấp, hiệu ứng mượt mà và quy trình CI/CD chuyên nghiệp.
 
+Tiếng Việt | [English](./README_EN.md)
+
 ## ✨ Tính năng chính
 
 - **⏱️ Timer thông minh**: Hỗ trợ 3 chế độ: Pomodoro (25p), Short Break (5p), và Long Break (15p).
