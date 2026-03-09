@@ -82,4 +82,4 @@ The project adheres to modern Electron security standards:
 - ✅ **Dependency Audit**: CI/CD pipeline automatically scans for security vulnerabilities (Critical/High).
 
 ---
-*Developed with ❤️ by [manhph](https://github.com/manhph)*
+*Developed with ❤️ by [HugManh](https://github.com/HugManh)*

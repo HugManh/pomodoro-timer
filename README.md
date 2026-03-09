@@ -82,4 +82,4 @@ Dự án tuân thủ các tiêu chuẩn bảo mật hiện đại của Electron
 - ✅ **Dependency Audit**: Quy trình CI/CD tự động quét lỗ hổng bảo mật (Critical/High).
 
 ---
-*Phát triển với ❤️ bởi [manhph](https://github.com/manhph)*
+*Phát triển với ❤️ bởi [HugManh](https://github.com/HugManh)*

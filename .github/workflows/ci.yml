@@ -40,7 +40,7 @@ jobs:
         run: npm run lint
 
   build:
-    name: 🛠️ Packing (${{ matrix.os }})
+    name: 📦 Packing (${{ matrix.os }})
     needs: quality-check
     runs-on: ${{ matrix.os }}
     strategy:
